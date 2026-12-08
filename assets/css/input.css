@@ -1,0 +1,146 @@
+@import "tailwindcss" source(none);
+@plugin "@tailwindcss/typography";
+
+@source "../..";
+
+@theme {
+    --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-display: "Lora", Georgia, "Times New Roman", serif;
+
+    /* Hijau Selasih: warna utama, lembut dan teduh */
+    --color-selasih-50: #f2f7f4;
+    --color-selasih-100: #e2eee7;
+    --color-selasih-200: #c5ddcf;
+    --color-selasih-300: #9dc5ae;
+    --color-selasih-400: #6fa688;
+    --color-selasih-500: #4f896c;
+    --color-selasih-600: #3c6e57;
+    --color-selasih-700: #325948;
+    --color-selasih-800: #2a483b;
+    --color-selasih-900: #213a30;
+    --color-selasih-950: #13241d;
+
+    /* Kuning Diraja: aksen keemasan khas Melayu */
+    --color-diraja-50: #fdf9ee;
+    --color-diraja-100: #f9efd3;
+    --color-diraja-200: #f2dda6;
+    --color-diraja-300: #e8c571;
+    --color-diraja-400: #dfad4a;
+    --color-diraja-500: #cf9232;
+    --color-diraja-600: #b37327;
+    --color-diraja-700: #8f5623;
+    --color-diraja-800: #764522;
+    --color-diraja-900: #633a20;
+
+    /* Merah Bata: aksen hangat sekunder */
+    --color-bata-50: #fbf4f1;
+    --color-bata-100: #f6e4dc;
+    --color-bata-200: #eccabb;
+    --color-bata-300: #dea590;
+    --color-bata-400: #cd7d62;
+    --color-bata-500: #bb6146;
+    --color-bata-600: #a04d37;
+    --color-bata-700: #853f2f;
+
+    /* Latar krem pandan dan warna tinta */
+    --color-krem: #fbf8f1;
+    --color-pandan: #f3eee2;
+    --color-tinta: #1d2a26;
+    --color-redup: #5c6b66;
+
+    --shadow-lembut: 0 1px 2px rgb(29 42 38 / 0.04), 0 8px 24px -8px rgb(29 42 38 / 0.12);
+    --shadow-angkat: 0 2px 4px rgb(29 42 38 / 0.05), 0 18px 40px -12px rgb(29 42 38 / 0.22);
+}
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+        text-rendering: optimizeLegibility;
+    }
+
+    body {
+        @apply bg-krem font-sans text-[16.5px] leading-relaxed text-tinta antialiased;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-diraja-400);
+        outline-offset: 2px;
+        border-radius: 6px;
+    }
+
+    ::selection {
+        background: var(--color-diraja-200);
+        color: var(--color-tinta);
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+}
+
+/* Motif pucuk rebung: deretan segitiga sebagai garis pembatas. Warna mengikuti currentColor. */
+@utility motif-rebung {
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14' viewBox='0 0 24 14'%3E%3Cpath d='M0 14 12 0 24 14Z M7 14 12 7 17 14Z' fill-rule='evenodd'/%3E%3C/svg%3E") repeat-x left bottom / 24px 100%;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14' viewBox='0 0 24 14'%3E%3Cpath d='M0 14 12 0 24 14Z M7 14 12 7 17 14Z' fill-rule='evenodd'/%3E%3C/svg%3E") repeat-x left bottom / 24px 100%;
+}
+
+/* Motif tenun songket: kisi belah ketupat halus untuk latar. */
+@utility motif-songket {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 16 16 29 3 16Z' fill='none' stroke='%23cf9232' stroke-opacity='.16'/%3E%3Cpath d='M16 11 21 16 16 21 11 16Z' fill='%23cf9232' fill-opacity='.12'/%3E%3C/svg%3E");
+    background-size: 32px 32px;
+}
+
+@utility motif-songket-terang {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 16 16 29 3 16Z' fill='none' stroke='%23f2dda6' stroke-opacity='.14'/%3E%3Cpath d='M16 11 21 16 16 21 11 16Z' fill='%23f2dda6' fill-opacity='.1'/%3E%3C/svg%3E");
+    background-size: 32px 32px;
+}
+
+@utility scrollbar-none {
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+@utility text-balance {
+    text-wrap: balance;
+}
+
+/* Video / YouTube latar hero yang selalu menutupi area (object-fit untuk iframe). */
+@utility hero-embed {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 177.78vh);
+    height: max(100%, 56.25vw);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    border: 0;
+}
+
+@layer components {
+    /* Konten artikel dari editor CMS */
+    .konten {
+        @apply prose prose-lg max-w-none prose-headings:font-display prose-headings:text-selasih-900 prose-a:text-selasih-700 prose-a:underline-offset-4 hover:prose-a:text-diraja-700 prose-strong:text-tinta prose-img:rounded-2xl prose-blockquote:border-diraja-400 prose-blockquote:bg-diraja-50/60 prose-blockquote:not-italic prose-blockquote:py-1 prose-th:bg-selasih-50;
+    }
+
+    .konten table {
+        @apply block w-full overflow-x-auto text-base;
+    }
+
+    .konten iframe {
+        @apply aspect-video h-auto w-full rounded-2xl;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
