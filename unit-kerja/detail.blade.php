@@ -3,6 +3,7 @@
   $pbMaps = clean_url((string) $detail->field('google_maps'));
   $pbWeb = clean_url((string) $detail->field('website'));
   $pbSurvei = clean_url((string) $detail->field('link_survei'));
+  $pbSurvei = filter_var($pbSurvei, FILTER_VALIDATE_URL) ? $pbSurvei : null;
   $pbKontak = array_filter([
       ['Alamat', $detail->field('alamat'), 'fa-solid fa-location-dot', $pbMaps && filter_var($pbMaps, FILTER_VALIDATE_URL) ? $pbMaps : null],
       ['Telepon', $detail->field('telp'), 'fa-solid fa-phone', $detail->field('telp') ? 'tel:' . preg_replace('/[^0-9+]/', '', $detail->field('telp')) : null],
@@ -13,6 +14,13 @@
   $pbChilds = $detail->childs()->published()->whereIn('type', ['kelurahan-desa', 'layanan'])->with('category')->orderBy('title')->get();
   $pbDesa = $pbChilds->where('type', 'kelurahan-desa');
   $pbLayanan = $pbChilds->where('type', 'layanan');
+
+  // Berita & dokumen yang "Unit Terkait"-nya unit ini: tampilkan yang terbaru, sisanya lewat tautan "Lihat semua".
+  $pbTerkait = fn (string $type) => $detail->childs()->published()->whereType($type);
+  $pbBeritaTotal = $pbTerkait('berita')->count();
+  $pbBerita = $pbBeritaTotal ? $pbTerkait('berita')->with('category')->latest('created_at')->take(4)->get() : collect();
+  $pbDokumenTotal = $pbTerkait('download')->count();
+  $pbDokumen = $pbDokumenTotal ? $pbTerkait('download')->with('category')->latest('created_at')->take(5)->get() : collect();
 @endphp
 
 @include(get_view('partials.page-head'), [
@@ -43,12 +51,18 @@
       </dl>
     @endif
 
+    @if($pbSurvei || $pbBeritaTotal || $pbDokumenTotal)
     <div class="mt-5 flex flex-wrap gap-3">
-      @if($pbSurvei && filter_var($pbSurvei, FILTER_VALIDATE_URL))
+      @if($pbSurvei)
         <a href="{{ $pbSurvei }}" target="_blank" rel="noopener" class="inline-flex h-11 items-center gap-2 rounded-xl bg-diraja-400 px-5 text-sm font-semibold text-tinta hover:bg-diraja-300"><i class="fa-regular fa-face-smile" aria-hidden="true"></i> Isi Survei Kepuasan</a>
       @endif
-      <a href="{{ url('berita/unit-kerja/' . $detail->slug) }}" class="inline-flex h-11 items-center gap-2 rounded-xl border border-selasih-200 bg-white px-5 text-sm font-semibold text-selasih-800 hover:bg-selasih-50"><i class="fa-regular fa-newspaper" aria-hidden="true"></i> Berita dari unit ini</a>
+      @foreach([['#berita', 'Berita', 'fa-regular fa-newspaper', $pbBeritaTotal], ['#dokumen', 'Dokumen', 'fa-solid fa-file-arrow-down', $pbDokumenTotal]] as [$href, $label, $icon, $total])
+        @if($total)
+          <a href="{{ $href }}" class="inline-flex h-11 items-center gap-2 rounded-xl border border-selasih-200 bg-white px-5 text-sm font-semibold text-selasih-800 hover:bg-selasih-50"><i class="{{ $icon }}" aria-hidden="true"></i> {{ $label }} <span class="rounded-full bg-selasih-50 px-2 py-0.5 text-xs text-selasih-700">{{ $total }}</span></a>
+        @endif
+      @endforeach
     </div>
+    @endif
 
     @if(!empty($detail->media))
       <figure class="mt-8 overflow-hidden rounded-3xl bg-pandan shadow-lembut">
@@ -75,6 +89,42 @@
             </a>
           @endforeach
         </div>
+      </section>
+    @endif
+
+    @if($pbBerita->count())
+      <section id="berita" class="mt-12 scroll-mt-28">
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <h2 class="flex items-center gap-2 font-display text-2xl font-semibold text-selasih-900">
+            @include(get_view('partials.ornamen'), ['class' => 'h-6 w-6 text-diraja-500']) Berita terkait
+          </h2>
+          @if($pbBeritaTotal > $pbBerita->count())
+            <a href="{{ url('berita/unit-kerja/' . $detail->slug) }}" class="text-sm font-semibold text-selasih-700 hover:underline">Lihat semua ({{ $pbBeritaTotal }}) <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i></a>
+          @endif
+        </div>
+        <div class="space-y-3">
+          @foreach($pbBerita as $row)
+            @include(get_view('partials.post-card'), ['row' => $row, 'variant' => 'list'])
+          @endforeach
+        </div>
+      </section>
+    @endif
+
+    @if($pbDokumen->count())
+      <section id="dokumen" class="mt-12 scroll-mt-28">
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <h2 class="flex items-center gap-2 font-display text-2xl font-semibold text-selasih-900">
+            @include(get_view('partials.ornamen'), ['class' => 'h-6 w-6 text-diraja-500']) Dokumen &amp; unduhan
+          </h2>
+          @if($pbDokumenTotal > $pbDokumen->count())
+            <a href="{{ url('download/unit-kerja/' . $detail->slug) }}" class="text-sm font-semibold text-selasih-700 hover:underline">Lihat semua ({{ $pbDokumenTotal }}) <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i></a>
+          @endif
+        </div>
+        <ul class="space-y-3">
+          @foreach($pbDokumen as $row)
+            @include(get_view('partials.file-row'), ['row' => $row, 'showCategory' => true])
+          @endforeach
+        </ul>
       </section>
     @endif
 
