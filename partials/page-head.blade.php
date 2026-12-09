@@ -1,6 +1,7 @@
 {{-- Kepala halaman dalam. Parameter: $title, $crumbs [[label, url|null], ...], $subtitle (opsional), $icon (opsional, kelas Font Awesome). --}}
-<section class="relative overflow-hidden bg-selasih-800 text-white">
-  <div class="motif-songket-terang absolute inset-0" aria-hidden="true"></div>
+{{-- Gradasi dari hijau navigasi (selasih-950) + motif Melayu yang sama dengan navigasi agar keduanya menyatu. --}}
+<section class="relative overflow-hidden bg-gradient-to-b from-selasih-950 to-selasih-800 text-white">
+  <div class="motif-melayu-terang absolute inset-0 opacity-15" aria-hidden="true"></div>
   <div class="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-diraja-400/15 blur-3xl" aria-hidden="true"></div>
   <div class="relative mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 md:pb-14 md:pt-10 lg:px-8">
     <nav aria-label="Breadcrumb" class="mb-4">

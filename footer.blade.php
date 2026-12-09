@@ -14,12 +14,17 @@
       ['twitter', 'fa-brands fa-x-twitter', 'X'],
   ], fn ($s) => !empty(get_option($s[0])));
 @endphp
-<footer class="relative mt-20 overflow-hidden bg-selasih-900 text-selasih-100">
+{{-- Ornamen khas Bengkalis: Ikan Terubuk, Kapal RoRo, dermaga terapung, Masjid Istiqomah, Gedung Tanjak, Tari Zapin.
+     Pita rebung di dasar SVG transparan dan ditumpangkan ke tepi atas footer (.pb-ornamen-footer di input.css),
+     jadi latar + motif footer menyambung tanpa celah. Kelas no-lazy: lewati penggantian shimmer.gif dari middleware. --}}
+<div class="pb-ornamen-footer" aria-hidden="true">
+  <img src="{{ template_asset('assets/img/ornamen-footer.svg') }}?v={{ @filemtime(public_path('template/' . template() . '/assets/img/ornamen-footer.svg')) ?: '1' }}" alt="" width="2400" height="360" loading="lazy" decoding="async" class="no-lazy">
+</div>
+<footer class="relative overflow-hidden bg-selasih-900 text-selasih-100">
   @if($pbFooterBg)
     <img src="{{ $pbFooterBg }}" alt="" class="absolute inset-0 h-full w-full object-cover opacity-[0.12]">
   @endif
-  <div class="motif-songket-terang absolute inset-0" aria-hidden="true"></div>
-  <div class="motif-rebung relative h-3 text-diraja-400" aria-hidden="true"></div>
+  <div class="motif-melayu-terang absolute inset-0 opacity-15" aria-hidden="true"></div>
 
   <div class="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-12 lg:px-8">
     <div class="lg:col-span-4">
@@ -235,16 +240,27 @@
     }
   });
 
+  // Beranda (data-overlay): navigasi transparan di atas hero; begitu di-scroll jadi pekat + garis emas.
+  // Tanpa hero, mode overlay dimatikan agar teks putih tidak jatuh di latar terang.
+  var pbHeader = d.getElementById('pb-header');
+  if (pbHeader && pbHeader.hasAttribute('data-overlay') && !qs('[data-pb-hero]')) pbHeader.removeAttribute('data-overlay');
+  function syncHeader() {
+    var header = d.getElementById('pb-header');
+    if (!header) return;
+    var scrolled = (window.scrollY || 0) > 8;
+    header.classList.toggle('shadow-lembut', scrolled);
+    if (header.hasAttribute('data-overlay')) header.setAttribute('data-overlay', scrolled ? 'false' : 'true');
+  }
   var ticking = false;
   window.addEventListener('scroll', function () {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(function () {
-      var header = d.getElementById('pb-header');
-      if (header) header.classList.toggle('shadow-lembut', (window.scrollY || 0) > 8);
+      syncHeader();
       ticking = false;
     });
   }, { passive: true });
+  syncHeader();
 
   qsa('[data-pb-carousel]').forEach(function (box) {
     var track = qs('[data-pb-track]', box);

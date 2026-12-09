@@ -60,6 +60,14 @@
 
     body {
         @apply bg-krem font-sans text-[16.5px] leading-relaxed text-tinta antialiased;
+        /* Motif Melayu (ubin 50x50 abu terang, sumber: bengkaliskab.go.id/media/gbr11.webp) berulang di seluruh latar.
+           multiply membuat motif hanya menggelapkan sedikit warna krem sehingga nuansanya tetap hangat;
+           lapisan krem 80% di atasnya meredam pola agar teks di atas latar tetap mudah dibaca. */
+        background-image:
+            linear-gradient(color-mix(in srgb, var(--color-krem) 80%, transparent), color-mix(in srgb, var(--color-krem) 80%, transparent)),
+            url("../img/motif-melayu.webp");
+        background-size: auto, 50px 50px;
+        background-blend-mode: normal, multiply;
     }
 
     :focus-visible {
@@ -76,13 +84,31 @@
     [hidden] {
         display: none !important;
     }
+
+    /* Tinggi bilah atas (h-10, mulai md) + navigasi (72px / lg 5rem) + garis emas 1px.
+       Dipakai di-bawah-nav agar hero beranda naik tepat ke bawah navigasi transparan. */
+    :root {
+        --pb-head-h: 73px;
+    }
+
+    @media (width >= 48rem) {
+        :root {
+            --pb-head-h: calc(2.5rem + 73px);
+        }
+    }
+
+    @media (width >= 64rem) {
+        :root {
+            --pb-head-h: calc(7.5rem + 1px);
+        }
+    }
 }
 
-/* Motif pucuk rebung: deretan segitiga sebagai garis pembatas. Warna mengikuti currentColor. */
+/* Motif pucuk rebung: deretan segitiga utuh (tanpa rongga) sebagai garis pembatas. Warna mengikuti currentColor. */
 @utility motif-rebung {
     background-color: currentColor;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14' viewBox='0 0 24 14'%3E%3Cpath d='M0 14 12 0 24 14Z M7 14 12 7 17 14Z' fill-rule='evenodd'/%3E%3C/svg%3E") repeat-x left bottom / 24px 100%;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14' viewBox='0 0 24 14'%3E%3Cpath d='M0 14 12 0 24 14Z M7 14 12 7 17 14Z' fill-rule='evenodd'/%3E%3C/svg%3E") repeat-x left bottom / 24px 100%;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14' viewBox='0 0 24 14'%3E%3Cpath d='M0 14 12 0 24 14Z'/%3E%3C/svg%3E") repeat-x left bottom / 24px 100%;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14' viewBox='0 0 24 14'%3E%3Cpath d='M0 14 12 0 24 14Z'/%3E%3C/svg%3E") repeat-x left bottom / 24px 100%;
 }
 
 /* Motif tenun songket: kisi belah ketupat halus untuk latar. */
@@ -94,6 +120,30 @@
 @utility motif-songket-terang {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 16 16 29 3 16Z' fill='none' stroke='%23f2dda6' stroke-opacity='.14'/%3E%3Cpath d='M16 11 21 16 16 21 11 16Z' fill='%23f2dda6' fill-opacity='.1'/%3E%3C/svg%3E");
     background-size: 32px 32px;
+}
+
+/* Latar navigasi: hijau selasih paling pekat (selasih-950) + motif Melayu versi terang.
+   motif-melayu-terang.webp = gbr11 dengan guratan diubah jadi putih transparan agar terlihat di latar gelap;
+   lapisan hijau 85% di atasnya menyamarkan motif supaya menu tetap mudah dibaca. */
+@utility latar-nav {
+    background-color: var(--color-selasih-950);
+    background-image:
+        linear-gradient(color-mix(in srgb, var(--color-selasih-950) 85%, transparent), color-mix(in srgb, var(--color-selasih-950) 85%, transparent)),
+        url("../img/motif-melayu-terang.webp");
+    background-size: auto, 50px 50px;
+}
+
+/* Motif Melayu versi terang sebagai lapisan (atur kekuatannya dengan opacity-*), dipakai di latar hijau gelap
+   seperti kepala halaman agar serasi dengan navigasi. */
+@utility motif-melayu-terang {
+    background-image: url("../img/motif-melayu-terang.webp");
+    background-size: 50px 50px;
+}
+
+/* Hero beranda: ditarik ke atas di bawah bilah atas + navigasi yang transparan; isinya tetap mulai di bawah navigasi. */
+@utility di-bawah-nav {
+    margin-top: calc(-1 * var(--pb-head-h));
+    padding-top: var(--pb-head-h);
 }
 
 @utility scrollbar-none {
@@ -132,7 +182,175 @@
     .konten iframe {
         @apply aspect-video h-auto w-full rounded-2xl;
     }
+
+    /* Ornamen khas Bengkalis di atas footer (assets/img/ornamen-footer.svg, viewBox 2400x360 = tinggi 15% lebar).
+       Tinggi mengikuti lebar layar dan dibatasi 15rem; di layar yang lebih lebar SVG (xMidYMax meet) memusatkan
+       ilustrasi, sementara laut + pita rebung yang digambar melebar di luar viewBox tetap mengisi sampai tepi.
+       Pita rebung (42/360 tinggi SVG) transparan dan ditumpangkan ke tepi atas footer lewat margin negatif;
+       +1px agar pembulatan sub-piksel tak pernah menyisakan garis krem di antara ornamen dan footer. */
+    .pb-ornamen-footer {
+        --pb-orn-h: min(15vw, 15rem);
+        position: relative;
+        z-index: 1;
+        height: var(--pb-orn-h);
+        margin-top: 3rem;
+        margin-bottom: calc(var(--pb-orn-h) * -42 / 360 - 1px);
+        pointer-events: none;
+        user-select: none;
+    }
+
+    .pb-ornamen-footer > img {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
 }
+
+/* ---------- Peta direktori (Leaflet) ----------
+   Sengaja di luar @layer: CSS Leaflet tidak ber-layer dan dimuat setelah style.css,
+   jadi aturan di dalam layer selalu kalah. Selektor dibuat lebih spesifik dari Leaflet. */
+.pb-map.leaflet-container {
+    font: inherit;
+    z-index: 0;
+}
+
+/* Penanda: tetes air berwarna kategori dengan ikon, ujungnya menunjuk titik koordinat */
+.pb-pin-wrap {
+    background: none;
+    border: 0;
+}
+
+.pb-pin {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    border: 2.5px solid #fff;
+    border-radius: 50% 50% 50% 0;
+    background: var(--c, var(--color-selasih-700));
+    color: #fff;
+    font-size: 14px;
+    box-shadow: 0 6px 14px -4px rgb(19 36 29 / 0.55);
+    transform: rotate(-45deg);
+    transform-origin: center;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pb-pin > i {
+    transform: rotate(45deg);
+}
+
+.pb-pin--kecil {
+    border-width: 2px;
+    font-size: 10px;
+}
+
+.pb-pin-wrap:hover .pb-pin,
+.pb-pin-wrap.is-hover .pb-pin,
+.pb-pin-wrap.is-active .pb-pin {
+    transform: rotate(-45deg) scale(1.18);
+    box-shadow: 0 0 0 4px rgb(231 194 100 / 0.75), 0 8px 18px -4px rgb(19 36 29 / 0.6);
+}
+
+.pb-pin-wrap.is-active,
+.pb-pin-wrap.is-hover {
+    z-index: 1000 !important;
+}
+
+.pb-cluster-wrap {
+    background: none;
+    border: 0;
+}
+
+.pb-cluster {
+    display: flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid var(--color-diraja-300);
+    border-radius: 9999px;
+    background: var(--color-selasih-800);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 0 0 5px rgb(33 58 48 / 0.18), 0 6px 14px -4px rgb(19 36 29 / 0.5);
+}
+
+/* Titik lokasi pengguna */
+.pb-me {
+    display: block;
+    width: 18px;
+    height: 18px;
+    border: 3px solid #fff;
+    border-radius: 9999px;
+    background: #2563eb;
+    box-shadow: 0 0 0 0 rgb(37 99 235 / 0.5);
+    animation: pb-me 1.8s ease-out infinite;
+}
+
+@keyframes pb-me {
+    to {
+        box-shadow: 0 0 0 16px rgb(37 99 235 / 0);
+    }
+}
+
+/* Popup selaras tema */
+.pb-map .leaflet-popup-content-wrapper {
+    overflow: hidden;
+    padding: 0;
+    border-radius: 1rem;
+    box-shadow: 0 12px 32px -8px rgb(19 36 29 / 0.35);
+}
+
+.pb-map .leaflet-popup-content {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.pb-map.leaflet-container a.leaflet-popup-close-button {
+    top: 8px;
+    right: 8px;
+    width: 26px;
+    height: 26px;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.92);
+    color: var(--color-tinta);
+    font: 18px/24px sans-serif;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+}
+
+.pb-map.leaflet-container .leaflet-control-zoom {
+    overflow: hidden;
+    border: 0;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px rgb(29 42 38 / 0.06), 0 8px 24px -8px rgb(29 42 38 / 0.2);
+}
+
+.pb-map .leaflet-control-zoom a {
+    color: var(--color-selasih-800);
+}
+
+.pb-map.leaflet-container .leaflet-control-attribution {
+    font-size: 10px;
+}
+
+/* Mode layar penuh peta direktori */
+.pb-map-full {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: #fff;
+}
+
+.pb-map-full .pb-map {
+    height: 100% !important;
+    min-height: 0;
+}
+
 
 @media (prefers-reduced-motion: reduce) {
     *,

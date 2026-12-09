@@ -11,6 +11,8 @@
   $pbLogo = get_option('icon') ?: get_option('logo');
   $pbMenu = get_menu('header');
   $pbPath = trim(request()->path(), '/');
+  // Beranda: bilah atas & navigasi transparan di atas hero (video/gambar), jadi pekat saat di-scroll (lihat footer.blade.php).
+  $pbOverlay = $pbPath === '';
   $pbActive = function ($url) use ($pbPath) {
       $p = trim((string) parse_url((string) $url, PHP_URL_PATH), '/');
       if ($p === '' || $p === '#') {
@@ -30,8 +32,9 @@
 <a href="#konten" class="sr-only z-[60] rounded-lg bg-diraja-300 px-4 py-2 font-semibold text-tinta focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Lewati ke konten utama</a>
 
 {{-- Bilah atas --}}
-<div class="hidden bg-selasih-900 text-[13px] text-selasih-100 md:block">
-  <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-8">
+{{-- Tinggi tetap h-10: dipakai --pb-head-h (input.css) untuk menaikkan hero beranda ke bawah navigasi. --}}
+<div class="hidden text-[13px] text-selasih-100 md:block {{ $pbOverlay ? 'relative z-40' : 'border-b border-white/10 bg-selasih-950' }}">
+  <div class="mx-auto flex h-10 max-w-7xl items-center justify-between gap-4 whitespace-nowrap px-4 sm:px-6 lg:px-8">
     <div class="flex items-center gap-5">
       <span class="inline-flex items-center gap-2"><i class="fa-regular fa-calendar text-diraja-300" aria-hidden="true"></i> {{ now()->translatedFormat('l, d F Y') }}</span>
       @if(get_option('phone'))
@@ -52,15 +55,17 @@
 </div>
 
 {{-- Kepala situs --}}
-<header id="pb-header" class="sticky top-0 z-40 border-b border-pandan bg-krem/90 backdrop-blur-md transition-shadow supports-[backdrop-filter]:bg-krem/80" data-pb-header>
+<header id="pb-header" class="group/nav sticky top-0 z-40 transition-shadow" data-pb-header @if($pbOverlay) data-overlay="true" @endif>
+  {{-- Latar pekat bermotif; disembunyikan selama data-overlay="true" (beranda, belum di-scroll). --}}
+  <div class="latar-nav pointer-events-none absolute inset-0 -z-10 transition-opacity duration-300 group-data-[overlay=true]/nav:opacity-0" aria-hidden="true"></div>
   <div class="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:h-20 lg:px-8">
     <a href="{{ url('/') }}" class="flex min-w-0 items-center gap-3 rounded-lg" aria-label="Beranda Pemerintah Kabupaten Bengkalis">
       @if($pbLogo)
         <img src="{{ $pbLogo }}" alt="" class="h-11 w-auto shrink-0 lg:h-12" fetchpriority="high">
       @endif
       <span class="min-w-0 leading-tight">
-        <span class="block text-[11px] font-semibold uppercase tracking-[0.18em] text-diraja-600">Portal Resmi Pemerintah</span>
-        <span class="block truncate font-display text-lg font-bold text-selasih-900 lg:text-xl">Kabupaten Bengkalis</span>
+        <span class="block text-[11px] font-semibold uppercase tracking-[0.18em] text-diraja-300">Portal Resmi Pemerintah</span>
+        <span class="block truncate font-display text-lg font-bold text-white lg:text-xl">Kabupaten Bengkalis</span>
       </span>
     </a>
 
@@ -70,7 +75,7 @@
           @php $subs = $menu->sub ?? null; @endphp
           @if(!empty($subs) && count($subs))
             <li class="group relative" data-pb-dropdown>
-              <button type="button" class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[15px] font-semibold transition hover:bg-selasih-100/70 hover:text-selasih-800 {{ collect($subs)->contains(fn ($s) => $pbActive($s->url)) ? 'text-selasih-700' : 'text-tinta' }}" aria-expanded="false" data-pb-dropdown-btn>
+              <button type="button" class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[15px] font-semibold transition hover:bg-white/10 hover:text-white {{ collect($subs)->contains(fn ($s) => $pbActive($s->url)) ? 'text-diraja-300' : 'text-selasih-50' }}" aria-expanded="false" data-pb-dropdown-btn>
                 {{ $menu->name }}
                 <i class="fa-solid fa-chevron-down text-[10px] transition group-data-[open=true]:rotate-180" aria-hidden="true"></i>
               </button>
@@ -86,22 +91,24 @@
               </div>
             </li>
           @else
-            <li><a href="{{ $menu->url }}" class="inline-flex rounded-full px-3.5 py-2 text-[15px] font-semibold transition hover:bg-selasih-100/70 hover:text-selasih-800 {{ $pbActive($menu->url) ? 'bg-selasih-100 text-selasih-800' : 'text-tinta' }}" @if($pbActive($menu->url)) aria-current="page" @endif>{{ $menu->name }}</a></li>
+            <li><a href="{{ $menu->url }}" class="inline-flex rounded-full px-3.5 py-2 text-[15px] font-semibold transition hover:bg-white/10 hover:text-white {{ $pbActive($menu->url) ? 'bg-white/15 text-diraja-200' : 'text-selasih-50' }}" @if($pbActive($menu->url)) aria-current="page" @endif>{{ $menu->name }}</a></li>
           @endif
         @endforeach
       </ul>
     </nav>
 
     <div class="flex shrink-0 items-center gap-1.5">
-      <button type="button" class="flex h-11 w-11 items-center justify-center rounded-full text-selasih-800 transition hover:bg-selasih-100" aria-label="Cari" aria-controls="pb-search" aria-expanded="false" data-pb-open="pb-search">
+      <button type="button" class="flex h-11 w-11 items-center justify-center rounded-full text-white transition hover:bg-white/10" aria-label="Cari" aria-controls="pb-search" aria-expanded="false" data-pb-open="pb-search">
         <i class="fa-solid fa-magnifying-glass text-lg" aria-hidden="true"></i>
       </button>
-      <button type="button" class="flex h-11 w-11 items-center justify-center rounded-full bg-selasih-700 text-white transition hover:bg-selasih-800 lg:hidden" aria-label="Buka menu" aria-controls="pb-drawer" aria-expanded="false" data-pb-open="pb-drawer">
+      <button type="button" class="flex h-11 w-11 items-center justify-center rounded-full bg-diraja-400 text-selasih-950 transition hover:bg-diraja-300 lg:hidden" aria-label="Buka menu" aria-controls="pb-drawer" aria-expanded="false" data-pb-open="pb-drawer">
         <i class="fa-solid fa-bars text-lg" aria-hidden="true"></i>
       </button>
     </div>
   </div>
-  <div class="motif-rebung h-2 text-diraja-300/70" aria-hidden="true"></div>
+  {{-- Garis emas solid tipis 1px sebagai batas bawah navigasi (kilau di tengah, sedikit lebih gelap di tepi).
+       Jika tingginya diubah, sesuaikan juga --pb-head-h di input.css. --}}
+  <div class="h-px bg-gradient-to-r from-diraja-500 via-diraja-300 to-diraja-500 transition-opacity duration-300 group-data-[overlay=true]/nav:opacity-0" aria-hidden="true"></div>
 </header>
 
 {{-- Panel pencarian --}}
@@ -133,9 +140,9 @@
 <div id="pb-drawer" class="group fixed inset-0 z-50 lg:hidden" data-state="closed" data-pb-layer hidden>
   <div class="absolute inset-0 bg-selasih-950/55 opacity-0 transition group-data-[state=open]:opacity-100" data-pb-close></div>
   <div class="absolute inset-y-0 right-0 flex w-[min(22rem,88vw)] translate-x-full flex-col bg-krem shadow-angkat transition duration-300 group-data-[state=open]:translate-x-0" role="dialog" aria-modal="true" aria-label="Menu navigasi">
-    <div class="flex items-center justify-between border-b border-pandan px-5 py-4">
-      <span class="font-display text-lg font-semibold text-selasih-900">Menu</span>
-      <button type="button" class="flex h-11 w-11 items-center justify-center rounded-full text-redup hover:bg-pandan" aria-label="Tutup menu" data-pb-close><i class="fa-solid fa-xmark text-xl" aria-hidden="true"></i></button>
+    <div class="latar-nav flex items-center justify-between border-b border-white/10 px-5 py-4">
+      <span class="font-display text-lg font-semibold text-white">Menu</span>
+      <button type="button" class="flex h-11 w-11 items-center justify-center rounded-full text-selasih-100 hover:bg-white/10" aria-label="Tutup menu" data-pb-close><i class="fa-solid fa-xmark text-xl" aria-hidden="true"></i></button>
     </div>
     <nav class="flex-1 overflow-y-auto px-3 py-3" aria-label="Menu ponsel">
       <ul class="space-y-1">
