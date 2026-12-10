@@ -40,7 +40,7 @@
     ], fn($s) => $s[1] > 0);
   });
 
-  $pbContactPhone = get_option('phone');
+  $pbContactPhone = get_option('telepon');
   $pbContactWa = preg_replace('/[^0-9]/', '', (string) get_option('whatsapp'));
   if (str_starts_with($pbContactWa, '0'))
     $pbContactWa = '62' . substr($pbContactWa, 1);
@@ -511,25 +511,8 @@
       <div class="motif-songket absolute inset-0 opacity-70" aria-hidden="true"></div>
       <div class="relative">
         @include(get_view('partials.ornamen'), ['class' => 'h-10 w-10 text-diraja-500'])
-        <h2 class="mt-3 font-display text-2xl font-semibold text-selasih-900">Butuh bantuan?</h2>
-        <p class="mt-2 text-redup">Tim kami siap membantu pertanyaan seputar layanan dan informasi Pemerintah Kabupaten
-          Bengkalis.</p>
-        <div class="mt-6 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
-          @if($pbContactWa)
-            <a href="https://wa.me/{{ $pbContactWa }}" target="_blank" rel="noopener"
-              class="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-selasih-700 px-5 font-semibold text-white transition hover:bg-selasih-800"><i
-                class="fa-brands fa-whatsapp text-lg" aria-hidden="true"></i> Chat WhatsApp</a>
-          @endif
-          @if($pbContactPhone)
-            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $pbContactPhone) }}"
-              class="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-selasih-300 bg-white px-5 font-semibold text-selasih-800 transition hover:bg-selasih-50"><i
-                class="fa-solid fa-phone" aria-hidden="true"></i> {{ $pbContactPhone }}</a>
-          @endif
-          @if(!$pbContactWa && !$pbContactPhone && get_option('email'))
-            <a href="mailto:{{ get_option('email') }}"
-              class="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-selasih-700 px-5 font-semibold text-white transition hover:bg-selasih-800"><i
-                class="fa-regular fa-envelope" aria-hidden="true"></i> Kirim email</a>
-          @endif
+        <div>
+          {{polling_form('polling_webbks')}}
         </div>
       </div>
     </div>
