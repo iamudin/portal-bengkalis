@@ -41,9 +41,9 @@ jadi latar + motif footer menyambung tanpa celah. Kelas no-lazy: lewati penggant
         {{ get_option('site_description') ?: 'Portal resmi informasi, layanan publik, dan berita Pemerintah Kabupaten Bengkalis, Provinsi Riau.' }}
       </p>
       <ul class="mt-5 space-y-2.5 text-[15px]">
-        @if(get_option('address'))
+        @if(get_option('alamat'))
           <li class="flex gap-3"><i class="fa-solid fa-location-dot mt-1 w-4 text-diraja-300"
-              aria-hidden="true"></i><span>{{ get_option('address') }}</span></li>
+              aria-hidden="true"></i><span>{{ get_option('alamat') }}</span></li>
         @endif
         @if(get_option('telepon'))
           <li class="flex gap-3"><i class="fa-solid fa-phone mt-1 w-4 text-diraja-300" aria-hidden="true"></i><a
