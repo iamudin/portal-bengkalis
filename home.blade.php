@@ -17,6 +17,19 @@
   $pbCountdownTime = $pbCountdown ? strtotime($pbCountdown->field('waktu')) : null;
 
   $pbLayanan = query()->index_sort_by_category('layanan');
+  // Ikon kelompok layanan, dicocokkan dari kata di slug kategori supaya tiap kelompok mudah dibedakan sekilas
+  $pbLayananIkon = fn($cat) => collect([
+    'penduduk|sipil' => 'fa-id-card',
+    'izin|investasi|usaha' => 'fa-file-signature',
+    'sehat' => 'fa-heart-pulse',
+    'didik|sekolah' => 'fa-graduation-cap',
+    'sosial|sejahtera|bantuan' => 'fa-hands-holding-child',
+    'pengaduan|informasi|aspirasi' => 'fa-comments',
+    'pajak|retribusi' => 'fa-coins',
+    'hubungan|transportasi|roro' => 'fa-ferry',
+    'kerja' => 'fa-briefcase',
+    'wisata|budaya' => 'fa-umbrella-beach',
+  ])->first(fn($ikon, $kata) => preg_match("/{$kata}/", $cat->slug)) ?? 'fa-hand-holding-heart';
   $pbUnit = query()->index_sort_by_category('unit-kerja');
 
   $pbBanners = collect(get_banner('home', 8));
@@ -157,54 +170,83 @@
 @if($pbLayanan->count())
   <section class="relative z-10 mx-auto -mt-20 max-w-7xl px-4 sm:px-6 lg:px-8" aria-labelledby="pb-layanan-title"
     data-pb-tabs>
-    <div class="rounded-3xl border border-pandan bg-white p-4 shadow-angkat sm:p-6 lg:p-8">
-      <div class="flex flex-col gap-4">
-        <div>
-          <h2 id="pb-layanan-title" class="font-display text-2xl font-semibold text-selasih-900">Layanan untuk Anda</h2>
-          <p class="text-[15px] text-redup">Pilih kelompok layanan, lalu klik layanan yang dibutuhkan.</p>
-        </div>
+    {{-- Panel berbentuk daun (.pb-daun di input.css): oval di kiri atas & kanan bawah, runcing di dua sudut lainnya --}}
+    <div
+      class="pb-daun border border-pandan bg-white px-5 pb-12 pt-10 shadow-angkat sm:px-8 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-8 lg:px-15 lg:pb-15 lg:pt-15 xl:grid-cols-[19rem_minmax(0,1fr)]">
+      @foreach(['kiri-atas', 'kanan-atas', 'kanan-bawah', 'kiri-bawah'] as $sudut)
+        <span class="pb-sudut pb-sudut--{{ $sudut }}" aria-hidden="true"></span>
+      @endforeach
+
+      <div class="min-w-0">
+        <h2 id="pb-layanan-title" class="font-display text-2xl font-semibold text-selasih-900 lg:text-[1.75rem]">Layanan
+          untuk Anda</h2>
+        <p class="mt-1 text-[15px] text-redup">Pilih kelompok, lalu klik layanan yang dibutuhkan.</p>
+
+        {{-- Ponsel: baris yang bisa digeser. Desktop: daftar vertikal supaya semua kelompok terlihat sekaligus --}}
         <div role="tablist" aria-label="Kelompok layanan"
-          class="scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          class="pb-tab-geser scrollbar-none -mx-5 mt-5 flex gap-2 overflow-x-auto pb-1 pl-5 pr-12 sm:-mx-8 sm:pl-8 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:p-0">
           @foreach($pbLayanan as $cat)
             <button type="button" role="tab" id="pb-lt-{{ $cat->slug }}" aria-controls="pb-lp-{{ $cat->slug }}"
               aria-selected="{{ $loop->first ? 'true' : 'false' }}" tabindex="{{ $loop->first ? '0' : '-1' }}"
-              class="shrink-0 whitespace-nowrap rounded-full border border-pandan bg-krem px-4 py-2.5 text-sm font-semibold text-selasih-800 transition hover:border-selasih-300 aria-selected:border-selasih-700 aria-selected:bg-selasih-700 aria-selected:text-white">
-              {{ $cat->name }} <span class="ml-1 opacity-70">({{ $cat->posts->count() }})</span>
+              class="group flex shrink-0 scroll-mx-12 items-center gap-2.5 rounded-[1.1rem_0.3rem] border border-pandan bg-krem py-2 pl-2 pr-3 text-left text-sm font-semibold text-selasih-800 transition hover:border-selasih-300 hover:bg-selasih-50 aria-selected:border-selasih-700 aria-selected:bg-selasih-700 aria-selected:text-white aria-selected:shadow-lembut lg:w-full lg:border-transparent lg:bg-transparent">
+              <span
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.8rem_0.25rem] bg-white text-selasih-600 ring-1 ring-pandan transition group-aria-selected:bg-diraja-300 group-aria-selected:text-selasih-950 group-aria-selected:ring-diraja-300">
+                <i class="fa-solid {{ $pbLayananIkon($cat) }} text-[13px]" aria-hidden="true"></i>
+              </span>
+              <span class="max-w-36 flex-1 text-balance leading-tight lg:max-w-none lg:leading-snug">{{ $cat->name }}</span>
+              <span
+                class="hidden min-w-6 rounded-full bg-selasih-50 px-1.5 py-0.5 text-center text-xs font-semibold text-selasih-700 transition group-aria-selected:bg-white/15 group-aria-selected:text-white lg:block">{{ $cat->posts->count() }}<span
+                  class="sr-only"> layanan</span></span>
             </button>
           @endforeach
         </div>
       </div>
 
-      @foreach($pbLayanan as $cat)
-        <div role="tabpanel" id="pb-lp-{{ $cat->slug }}" aria-labelledby="pb-lt-{{ $cat->slug }}"
-          class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" @unless($loop->first) hidden @endunless>
-          @foreach($cat->posts->take(12) as $item)
-            <a href="{{ $item->link }}"
-              class="group flex flex-col items-center rounded-2xl border border-pandan bg-krem/60 p-4 text-center transition hover:-translate-y-0.5 hover:border-selasih-200 hover:bg-selasih-50 hover:shadow-lembut">
-              <span
-                class="flex h-14 w-14 items-center justify-center rounded-2xl bg-white shadow-lembut ring-1 ring-pandan transition group-hover:ring-diraja-200">
-                @if(!empty($item->media))
-                  <img src="{{ $item->thumbnail }}?size=small" alt="" class="h-9 w-9 object-contain" loading="lazy">
-                @else
-                  <i class="fa-solid fa-hand-holding-heart text-xl text-selasih-600" aria-hidden="true"></i>
-                @endif
-              </span>
-              <span
-                class="mt-3 line-clamp-2 text-[15px] font-semibold leading-snug text-tinta group-hover:text-selasih-700">{{ $item->title }}</span>
-              @if(!empty($item->description))
-                <span class="mt-1 line-clamp-2 text-xs text-redup">{{ $item->description }}</span>
-              @endif
-            </a>
-          @endforeach
-          @if($cat->posts->count() > 12)
-            <a href="{{ $cat->link }}"
-              class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-selasih-300 p-4 text-center text-sm font-semibold text-selasih-700 hover:bg-selasih-50">
-              <i class="fa-solid fa-grip text-xl" aria-hidden="true"></i>
-              <span class="mt-2">Lihat semua {{ $cat->posts->count() }} layanan</span>
-            </a>
-          @endif
-        </div>
-      @endforeach
+      <div class="mt-6 flex min-w-0 flex-col lg:mt-0 lg:border-l lg:border-pandan lg:pl-8">
+        @foreach($pbLayanan as $cat)
+          <div role="tabpanel" id="pb-lp-{{ $cat->slug }}" aria-labelledby="pb-lt-{{ $cat->slug }}"
+            @unless($loop->first) hidden @endunless>
+            <h3 class="mb-4 hidden items-center gap-2.5 font-display text-lg font-semibold text-selasih-900 lg:flex">
+              @include(get_view('partials.ornamen'), ['class' => 'h-5 w-5 shrink-0 text-diraja-500']) {{ $cat->name }}
+            </h3>
+            <div class="grid gap-3 sm:grid-cols-2">
+              @foreach($cat->posts->take(12) as $item)
+                <a href="{{ $item->link }}" style="--i: {{ $loop->index }}"
+                  class="pb-muncul group flex items-center gap-3.5 rounded-[1.4rem_0.4rem] border border-pandan bg-krem p-3.5 transition hover:-translate-y-0.5 hover:border-diraja-300 hover:bg-white hover:shadow-lembut">
+                  <span
+                    class="flex h-12 w-12 shrink-0 items-center justify-center rounded-[1rem_0.3rem] bg-white text-selasih-600 ring-1 ring-pandan transition group-hover:ring-diraja-300 {{ empty($item->media) ? 'group-hover:bg-selasih-700 group-hover:text-white' : '' }}">
+                    @if(!empty($item->media))
+                      <img src="{{ $item->thumbnail }}?size=small" alt="" class="h-8 w-8 object-contain" loading="lazy">
+                    @else
+                      <i class="fa-solid {{ $pbLayananIkon($cat) }} text-lg" aria-hidden="true"></i>
+                    @endif
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span
+                      class="line-clamp-3 text-[15px] font-semibold leading-snug text-tinta group-hover:text-selasih-700">{{ $item->title }}</span>
+                    @if(!empty($item->description))
+                      <span class="mt-0.5 line-clamp-2 text-[13px] leading-snug text-redup">{{ $item->description }}</span>
+                    @endif
+                  </span>
+                  <i class="fa-solid fa-arrow-right shrink-0 text-xs text-selasih-300 transition group-hover:translate-x-1 group-hover:text-diraja-600"
+                    aria-hidden="true"></i>
+                </a>
+              @endforeach
+            </div>
+            @if($cat->posts->count() > 12)
+              <a href="{{ $cat->link }}"
+                class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-selasih-700 hover:text-diraja-700">Lihat
+                semua {{ $cat->posts->count() }} layanan {{ $cat->name }} <i class="fa-solid fa-arrow-right text-xs"
+                  aria-hidden="true"></i></a>
+            @endif
+          </div>
+        @endforeach
+        <p class="mt-6 text-sm text-redup lg:mt-auto lg:pt-6">Tidak menemukan yang dicari?
+          <a href="{{ url('layanan') }}"
+            class="font-semibold text-selasih-700 underline decoration-diraja-300 decoration-2 underline-offset-4 hover:text-diraja-700">Cari
+            di semua layanan</a>
+        </p>
+      </div>
     </div>
   </section>
 @endif

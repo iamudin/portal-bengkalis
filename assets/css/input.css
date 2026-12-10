@@ -204,6 +204,98 @@
         width: 100%;
         height: 100%;
     }
+
+    /* Panel daun: kiri atas & kanan bawah oval, kanan atas & kiri bawah runcing, dengan garis emas tipis di dalam
+       dan ornamen awan larat samar di tiap sudut (assets/img/sudut-oval.svg & sudut-runcing.svg, 320 satuan).
+       Ornamen digambar untuk sudut kiri atas, lalu dicerminkan. Kekuatannya diatur lewat --samar. */
+    .pb-daun {
+        --oval-x: 5.5rem;
+        --oval-y: 4rem;
+        --bingkai: 0.375rem;
+        --ornamen: 10rem;
+        --samar: 0.16;
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        border-radius: var(--oval-x) 0 / var(--oval-y) 0;
+    }
+
+    .pb-daun::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: var(--bingkai);
+        border: 1px solid color-mix(in srgb, var(--color-diraja-400) 40%, transparent);
+        border-radius: calc(var(--oval-x) - var(--bingkai)) 0 / calc(var(--oval-y) - var(--bingkai)) 0;
+        pointer-events: none;
+    }
+
+    .pb-sudut {
+        position: absolute;
+        z-index: -1;
+        width: var(--ornamen);
+        aspect-ratio: 1;
+        background: url("../img/sudut-runcing.svg") center / contain no-repeat;
+        opacity: var(--samar);
+        pointer-events: none;
+    }
+
+    .pb-sudut--kiri-atas {
+        top: var(--bingkai);
+        left: var(--bingkai);
+        background-image: url("../img/sudut-oval.svg");
+    }
+
+    .pb-sudut--kanan-atas {
+        top: var(--bingkai);
+        right: var(--bingkai);
+        transform: scaleX(-1);
+    }
+
+    .pb-sudut--kanan-bawah {
+        right: var(--bingkai);
+        bottom: var(--bingkai);
+        background-image: url("../img/sudut-oval.svg");
+        transform: rotate(180deg);
+    }
+
+    .pb-sudut--kiri-bawah {
+        bottom: var(--bingkai);
+        left: var(--bingkai);
+        transform: scaleY(-1);
+    }
+
+    @media (width >= 64rem) {
+        .pb-daun {
+            --oval-x: 9rem;
+            --oval-y: 6.5rem;
+            --bingkai: 0.625rem;
+            --ornamen: 15rem;
+        }
+    }
+
+    /* Baris tab yang bisa digeser di ponsel: tepi kanan memudar sebagai tanda masih ada kelompok lain */
+    @media (width < 64rem) {
+        .pb-tab-geser {
+            -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+            mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+        }
+    }
+
+    /* Kartu muncul berurutan setiap kali kelompok dibuka (urutan dari --i) */
+    @media (prefers-reduced-motion: no-preference) {
+        .pb-muncul {
+            animation: pb-muncul 0.35s ease-out backwards;
+            animation-delay: calc(var(--i, 0) * 40ms);
+        }
+    }
+
+    @keyframes pb-muncul {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+    }
 }
 
 /* ---------- Peta direktori (Leaflet) ----------

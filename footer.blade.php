@@ -170,6 +170,16 @@ jadi latar + motif footer menyambung tanpa celah. Kelas no-lazy: lewati penggant
       });
     }
 
+    // Daftar tab layanan mendatar di ponsel dan vertikal di desktop: tombol panah dan pembaca layar mengikuti arahnya.
+    function isVertical(list) { return getComputedStyle(list).flexDirection === 'column'; }
+    function syncTabOrientation() {
+      qsa('[data-pb-tabs] [role="tablist"]').forEach(function (list) {
+        list.setAttribute('aria-orientation', isVertical(list) ? 'vertical' : 'horizontal');
+      });
+    }
+    syncTabOrientation();
+    window.addEventListener('resize', syncTabOrientation, { passive: true });
+
     function selectTab(tab, focus) {
       var list = tab.closest('[role="tablist"]');
       var group = tab.closest('[data-pb-tabs]');
@@ -247,11 +257,13 @@ jadi latar + motif footer menyambung tanpa celah. Kelas no-lazy: lewati penggant
       }
 
       var tab = e.target && e.target.closest ? e.target.closest('[data-pb-tabs] [role="tab"]') : null;
-      if (tab && ['ArrowRight', 'ArrowLeft', 'Home', 'End'].indexOf(e.key) !== -1) {
+      var tabKeys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+      if (tab && isVertical(tab.closest('[role="tablist"]'))) tabKeys.push('ArrowDown', 'ArrowUp');
+      if (tab && tabKeys.indexOf(e.key) !== -1) {
         var tabs = qsa('[role="tab"]', tab.closest('[role="tablist"]'));
         var i = tabs.indexOf(tab);
-        if (e.key === 'ArrowRight') i = (i + 1) % tabs.length;
-        if (e.key === 'ArrowLeft') i = (i - 1 + tabs.length) % tabs.length;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') i = (i + 1) % tabs.length;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') i = (i - 1 + tabs.length) % tabs.length;
         if (e.key === 'Home') i = 0;
         if (e.key === 'End') i = tabs.length - 1;
         e.preventDefault();
